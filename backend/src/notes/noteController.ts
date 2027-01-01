@@ -3,6 +3,9 @@ import type { NextFunction, Request, Response } from "express"
 import noteModel from "./noteModel.js";
 import envConfig from "../config/config.js";
 import createHttpError from "http-errors";
+import { create } from "node:domain";
+import { runInNewContext } from "node:vm";
+
 
 const createNote = async(req:Request, res:Response, next:NextFunction)=>{
     try{
@@ -14,6 +17,8 @@ const createNote = async(req:Request, res:Response, next:NextFunction)=>{
         })
         return;
     }
+
+    
 
     noteModel.create({
         title,
@@ -35,4 +40,54 @@ const createNote = async(req:Request, res:Response, next:NextFunction)=>{
    
 }
 
-export {createNote}
+const listNotes = async(req:Request, res:Response, next:NextFunction)=>{
+    try{
+        const notes = await noteModel.find();
+        return res.status(200).json({
+            message:"Notes fetched",
+            data: notes
+        })
+    } catch(error){
+        return next(createHttpError(500, "Error while fetching..."))
+    }
+}
+
+const listNote = async(req:Request, res:Response, next:NextFunction)=>{
+    try{
+        const {id} = req.params;
+        const notes = await noteModel.findById(id);
+        if(!notes){
+            return next(createHttpError(400, "Note not find with the id"))
+        }
+        return res.status(200).json({
+            message:"Note fetched",
+            data: notes
+        })
+    } catch(error){
+        return next(createHttpError(500, "Error while fetching..."))
+    }
+}
+
+
+
+const deleteNote = async(req:Request, res:Response, next:NextFunction)=>{
+    try{
+        const {id} = req.params;
+        const existingNote = await noteModel.findByIdAndDelete(id);
+        if(existingNote){
+            return res.json({
+                message:"Note deletes",
+                data:existingNote
+            })
+        }
+        return res.json({
+            message:"Error while deleting notes..."
+        })
+
+    } catch(error){
+        return next(createHttpError(500, "Error while deleting..."));
+    }
+}
+
+
+export {createNote, listNotes, listNote, deleteNote}

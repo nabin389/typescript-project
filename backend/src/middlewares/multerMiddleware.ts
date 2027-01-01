@@ -4,6 +4,8 @@ import type { Request } from "express";
 
 const storage = multer.diskStorage({
     destination: function(req:Request, file:Express.Multer.File, cb:any){
+            // console.log("control comes here multer");
+            // return;
         cb(null, './src/uploads')
     },
     filename: function(req:Request, file:Express.Multer.File, cb:any){
