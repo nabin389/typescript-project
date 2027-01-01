@@ -1,5 +1,6 @@
 {
-  "watch": ["**/*.ts"],
+  "watch": ["server.ts", "src"],
   "ext": "ts",
+  "ignore": ["node_modules"],
   "exec": "node --loader ts-node/esm server.ts"
 }
